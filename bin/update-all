@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Update this machine's tools. Run: update-all
+set -euo pipefail
+
+if [[ "$(uname -s)" == Darwin ]]; then
+  cd ~/dotfiles
+  echo "==> Moving flake.lock to the latest packages..."
+  nix flake update
+  ./install.sh
+  echo "==> Updating Homebrew apps..."
+  brew update && brew upgrade && brew bundle --file=Brewfile
+  echo "==> Commit and push flake.lock to give workspaces the same versions."
+else
+  # Workspaces follow the lock file in git. Conveo OS updates itself.
+  cd ~/.config/coderv2/dotfiles
+  git pull --ff-only
+  ./install.sh
+fi
+
+tldr --update || true

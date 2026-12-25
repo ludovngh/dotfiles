@@ -1,84 +1,87 @@
 # Dotfiles
 
-Personal dotfiles using XDG Base Directory Specification.
+My user layer for [Conveo OS](https://github.com/conveo/conveo/blob/main/gitops/coder-images/conveo-os/README.md) workspaces and my Mac, managed by [Home Manager](https://github.com/nix-community/home-manager).
 
-## Structure
+Conveo OS splits a machine into three layers. This repo is only the middle one:
 
-```
-dotfiles/
-├── install.sh              # Full install (macOS)
-├── install-remote.sh       # Minimal install (CDEs)
-├── Brewfile                # Homebrew packages
-├── config/
-│   ├── zsh/               # Zsh config (ZDOTDIR)
-│   │   ├── .zshrc
-│   │   ├── aliases.zsh
-│   │   └── functions.zsh
-│   ├── git/config         # Git config
-│   ├── mise/config.toml   # mise version manager
-│   └── starship.toml      # Starship prompt
-└── home/
-    └── .zshenv            # Bootstrap (sets ZDOTDIR)
-```
+| Layer | Owns | Lives in |
+| --- | --- | --- |
+| System | Docker, git, gh, awscli, kubectl, claude, codex, herdr, direnv | the Conveo OS image |
+| **User** | shell, prompt, editor, tmux, herdr config, personal CLI tools | **this repo** |
+| Project | Node and pnpm versions, Terraform, Prisma engines | each repo's `flake.nix`, loaded by direnv |
 
-## Installation
+## Layout
 
-### Full Install (macOS)
+| Path | What |
+| --- | --- |
+| `flake.nix` | The two machines: `coder` (Conveo OS) and `mac`, and the theme of each |
+| `install.sh` | Builds and activates the config for the current machine |
+| `home/common.nix` | Packages and modules both machines share |
+| `home/conveo-os.nix` | Conveo OS only: Omarchy-style prompt, tmux, Neovim, herdr |
+| `home/mac.nix` | Mac only: Ghostty, 1Password, SSH hosts, git signing |
+| `home/themes.nix` | Colours |
+| `Brewfile` | Mac GUI apps |
 
-```bash
-git clone git@github.com:YOUR_USERNAME/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-./install.sh
-```
+## Conveo OS
 
-### Remote/CDE Install (Minimal)
+In Coder, open the workspace's **Settings → Parameters**:
 
-```bash
-git clone git@github.com:YOUR_USERNAME/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-./install-remote.sh
-```
+1. Set **Shell** to Zsh.
+2. Set **Dotfiles URL** to `git@github.com:ludovngh/dotfiles.git`. The Coder key (`coder publickey`) must be a GitHub authentication key.
+3. Restart the workspace.
 
-## Tools
+Every start pulls this repo and runs `install.sh`. If it fails, the workspace still starts and `~/.dotfiles.log` says why.
 
-- **Shell**: zsh with XDG structure
-- **Prompt**: [Starship](https://starship.rs/)
-- **Version Manager**: [mise](https://mise.jdx.dev/) (node, go, python, etc.)
-- **Package Manager**: Homebrew — on macOS *and* remote Linux (Linuxbrew). CLI
-  tools live in `Brewfile`; macOS-only GUI apps/casks/fonts in `Brewfile.macos`.
-
-## Manual Setup (not in dotfiles)
-
-These files contain secrets or machine-specific config - set up manually:
+Some herdr keys call plugins, which are installed once per workspace:
 
 ```bash
-# NPM tokens (if needed)
-~/.npmrc
-
-# AWS - use SSO, no credentials file needed
-aws sso login
-
-# SSH - copy the base config, then add machine-specific hosts
-cp ~/dotfiles/config/ssh/config ~/.ssh/config
-
+herdr plugin install cloudmanic/herdr-plus
 ```
 
-## Customization
+```bash
+herdr plugin install conveo/engineering-skills/herdr-kit
+```
 
-Edit files directly in `~/dotfiles/config/` - they're symlinked to `~/.config/`.
+### Omarchy-style commands
 
-### Add aliases
+| Command | What |
+| --- | --- |
+| `hdl claude [codex]` | In herdr: editor on the left, one or two agents on the right, terminal below |
+| `tdl claude [codex]` | The same layout in tmux |
+| `t` | Attach to tmux, or start it |
+| `n [file]` | Neovim (LazyVim). It downloads its plugins on the first launch |
+| `eff` | Fuzzy-find a file and open it |
 
-Edit `~/dotfiles/config/zsh/aliases.zsh`
+tmux uses Omarchy's keys, with `Ctrl+Space` as the prefix. Inside herdr, which uses the same prefix, tmux also answers to `Ctrl+b`. `prefix ?` lists every key.
 
-### Change prompt
+`Alt+1..9` needs Ghostty to send Option as Alt: add `macos-option-as-alt = left` to `home/mac/ghostty.conf`. On a British keyboard, `#` is then only on the right Option key.
 
-Edit `~/dotfiles/config/starship.toml`
+## Mac
 
-### Add Homebrew packages
+Install [Nix](https://nixos.org/download/), then:
 
-Edit `~/dotfiles/Brewfile` then run `brew bundle`
+```bash
+~/dotfiles/install.sh
+```
 
-### Change language versions
+```bash
+brew bundle --file=~/dotfiles/Brewfile
+```
 
-Edit `~/dotfiles/config/mise/config.toml` then run `mise install`
+Optional, run by hand: `macos-defaults` and `sudo ~/.local/bin/macos-touchid-sudo`.
+
+### Coming from the chezmoi version
+
+`install.sh` renames each existing file it replaces to `*.hm-bak`. Afterwards, remove chezmoi's link to this repo, because `chezmoi apply` would now copy the wrong files into your home:
+
+```bash
+rm ~/.local/share/chezmoi
+```
+
+## Changing things
+
+- **Add a tool:** `home/common.nix` for both machines, or the machine's own file. Skip anything Conveo OS already provides. Names are on [search.nixos.org](https://search.nixos.org/packages).
+- **Change the theme:** set `theme` in `flake.nix`. Ghostty on the Mac draws the background, so change it in `home/mac/ghostty.conf` too.
+- **Apply:** run `install.sh`. New files must be `git add`ed first, or Nix doesn't see them.
+- **Update versions:** `update-all`. On the Mac it moves `flake.lock` forward; commit and push it, and workspaces follow on their next start.
+- **Undo:** `home-manager switch --rollback`.
