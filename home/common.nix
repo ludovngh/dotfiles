@@ -21,6 +21,7 @@
     cloudflared
     eksctl
     fd
+    gcx
     glow
     go
     httpie
