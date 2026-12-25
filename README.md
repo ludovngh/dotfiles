@@ -17,7 +17,7 @@ Conveo OS splits a machine into three layers. This repo is only the middle one:
 | `flake.nix` | The two machines: `coder` (Conveo OS) and `mac`, and the theme of each |
 | `install.sh` | Builds and activates the config for the current machine |
 | `home/common.nix` | Packages and modules both machines share |
-| `home/conveo-os.nix` | Conveo OS only: Omarchy-style prompt, tmux, Neovim, herdr |
+| `home/conveo-os.nix` | Conveo OS only: Omarchy-style prompt, tmux, Neovim, herdr, Kiro Crew |
 | `home/mac.nix` | Mac only: Ghostty, 1Password, SSH hosts, git signing |
 | `home/themes.nix` | Colours |
 | `Brewfile` | Mac GUI apps |
@@ -55,6 +55,24 @@ herdr plugin install conveo/engineering-skills/herdr-kit
 tmux uses Omarchy's keys, with `Ctrl+Space` as the prefix. Inside herdr, which uses the same prefix, tmux also answers to `Ctrl+b`. `prefix ?` lists every key.
 
 `Alt+1..9` needs Ghostty to send Option as Alt: add `macos-option-as-alt = left` to `home/mac/ghostty.conf`. On a British keyboard, `#` is then only on the right Option key.
+
+### Kiro Crew
+
+[Kiro Crew](https://github.com/kirodotdev/KiroCrew) installs and updates itself in `~/.kiro`, so install it once per workspace. Its installer needs `openssl`, which this repo provides:
+
+```bash
+curl -fsSL https://download.crew.kiro.dev/cli.sh | sh
+```
+
+```bash
+systemctl --user start kirocrew
+```
+
+After that it starts with the workspace. Don't run `kirocrew service install`: it writes to `/etc`, which NixOS manages.
+
+- **Terminal, including a Rex pane:** `kirocrew chat`. These chats are separate from the ones in the dashboard.
+- **Mac app:** add a remote with the SSH host `ludo-nix` and port 7779.
+- **Browser, from a Rex pane:** `rex open http://localhost:7779`. Get a sign-in link with `kirocrew token`.
 
 ## Mac
 

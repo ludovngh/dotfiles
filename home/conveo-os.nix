@@ -14,6 +14,8 @@ let
   inherit (theme) neovim;
 in
 {
+  imports = [ ./conveo-os/kirocrew.nix ];
+
   home.packages = [ pkgs.lsof ];
 
   # /etc/zshrc has already run compinit, over this profile's completions too.
