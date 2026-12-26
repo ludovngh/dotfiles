@@ -86,6 +86,7 @@ in
 
   xdg.configFile = {
     "herdr/config.toml".source = ./conveo-os/herdr.toml;
+    "rex/init.lua".source = ./conveo-os/rex.lua;
     "tmux/tmux.conf".text = lib.concatLines [
       (builtins.readFile ./conveo-os/tmux.conf)
       # Last on purpose: continuum hooks its autosave into status-right.
