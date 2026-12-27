@@ -1,7 +1,11 @@
 { lib, pkgs, ... }:
 {
   home.file = {
+    # One set of rules for every agent. Link only the file: ~/.pi and ~/.codex
+    # also hold logins and sessions.
     ".claude/CLAUDE.md".source = ./claude/CLAUDE.md;
+    ".codex/AGENTS.md".source = ./claude/CLAUDE.md;
+    ".pi/agent/AGENTS.md".source = ./claude/CLAUDE.md;
     ".claude/skills/herdr/SKILL.md".source = ./claude/skills/herdr/SKILL.md;
   };
 
