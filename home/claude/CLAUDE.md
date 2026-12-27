@@ -4,7 +4,7 @@
 
 Before implementing new functionality, always:
 
-1. **Search for existing patterns** - Look for functions, utilities, or components in the codebase that already do something similar. Use Grep/Glob to find related code before writing new code.
+1. **Search for existing patterns** - Look for functions, utilities, or components in the codebase that already do something similar. Search file contents and file names to find related code before writing new code.
 
 2. **Identify reuse opportunities** - When you find similar logic in multiple places, suggest extracting it into a shared function, hook, or utility.
 
@@ -48,3 +48,10 @@ This environment switches AWS profiles with shell helpers (native equivalents of
 Profiles use AWS SSO (`aws sso login`), not static keys. The active profile shows in the prompt via starship's `[aws]` module.
 
 When running AWS CLI commands, select the right profile first with `asp <profile>` (or pass `--profile <profile>` / set `AWS_PROFILE=<profile>` inline) and confirm with `agp` — don't assume the default profile. If a call fails with an auth/expired-token error, run `aws sso login` (with the right profile active).
+
+If your shell does not have these helpers, pass `--profile <profile>` and confirm with `aws configure list --profile <profile>`.
+
+
+## Company Tools in Pi
+
+In Pi, the company tools (Slack, Linear and more) are available as `mcp__aperture`, even when a notice says `@aperture` is not configured.
